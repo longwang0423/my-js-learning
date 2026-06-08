@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刘一鸣 · 个人主页 v2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .avatar {
+            width: 120px; height: 120px;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            margin: 0 auto 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px; color: white;
+        }
+        h1 { font-size: 32px; margin-bottom: 8px; color: #f8fafc; }
+        .subtitle { color: #f59e0b; font-size: 18px; margin-bottom: 24px; }
+        .tags {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px;
+        }
+        .tag {
+            background: #334155; color: #e2e8f0;
+            padding: 6px 16px; border-radius: 20px; font-size: 14px;
+        }
+        .counter-box {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .counter-box p { margin-bottom: 12px; font-size: 14px; color: #94a3b8; }
+        .count-number {
+            font-size: 48px; font-weight: bold; color: #f59e0b;
+        }
+        .btn-group {
+            display: flex; gap: 12px; justify-content: center; margin-bottom: 24px;
+        }
+        .btn {
+            padding: 12px 24px; border-radius: 12px;
+            font-weight: bold; font-size: 15px; border: none; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary {
+            background: #f59e0b; color: #0f172a;
+        }
+        .btn-secondary {
+            background: #334155; color: #e2e8f0;
+        }
+        .btn-danger {
+            background: #ef4444; color: white;
+        }
+        .message {
+            min-height: 24px;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+        .footer { font-size: 12px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="avatar">🚀</div>
+        <h1>刘一鸣</h1>
+        <p class="subtitle">法学大三 · 未来独立开发者</p>
+
+        <div class="tags">
+            <span class="tag">🔥 今日学习: JavaScript</span>
+        </div>
+
+        <!-- 计数器区域 -->
+        <div class="counter-box">
+            <p>这个页面被查看过</p>
+            <div class="count-number" id="countDisplay">0</div>
+            <p>次</p>
+        </div>
+
+        <!-- 按钮组 -->
+        <div class="btn-group">
+            <button class="btn btn-primary" id="btnAdd">👍 加 1</button>
+            <button class="btn btn-secondary" id="btnReset">🔄 归零</button>
+        </div>
+
+        <!-- 消息区域 -->
+        <div class="message" id="messageDisplay">点击按钮试试</div>
+
+        <!-- 输入框 + 按钮 -->
+        <div style="display:flex; gap:8px; margin-bottom:24px;">
+            <input type="text" id="nameInput" placeholder="输入你的名字..."
+                   style="flex:1; padding:10px 16px; border-radius:12px; border:1px solid #334155;
+                          background:#0f172a; color:#e2e8f0; font-size:14px; outline:none;">
+            <button class="btn btn-primary" id="btnGreet">打招呼</button>
+        </div>
+
+        <div class="footer">Day 2 · 学 JavaScript · 2026年6月10日</div>
+    </div>
+
+    <!-- ===== 今天要学的 JavaScript 从这里开始 ===== -->
+    <script>
+        // ====================================
+        // 1. 变量 — 用来存东西的"盒子"
+        // ====================================
+        let count = 100;              // 数字：计数
+        let userName = "朋友";      // 字符串：文字
+        let isDark = true;          // 布尔：是/否
+
+        // ====================================
+        // 2. 获取页面元素
+        // ====================================
+        // document.getElementById() 是"找到页面上的某个元素"
+        const countDisplay = document.getElementById("countDisplay");
+        const messageDisplay = document.getElementById("messageDisplay");
+        const btnAdd = document.getElementById("btnAdd");
+        const btnReset = document.getElementById("btnReset");
+        const btnGreet = document.getElementById("btnGreet");
+        const nameInput = document.getElementById("nameInput");
+
+        // ====================================
+        // 3. 函数 — 把一段代码打包，随时调用
+        // ====================================
+        function updateCount() {
+            // 把 count 的值显示到页面上
+            countDisplay.textContent = count;
+        }
+
+        function showMessage(text) {
+            messageDisplay.textContent = text;
+        }
+
+        // ====================================
+        // 4. 事件 — 用户做某个操作时触发
+        // ====================================
+        // 点击"加 1"按钮时执行
+        btnAdd.addEventListener("click", function() {
+            count = count + 1;              // 数字加 1
+            updateCount();                  // 更新显示
+            showMessage("👍 计数 +1，当前 " + count);
+        });
+
+        // 点击"归零"按钮时执行
+        btnReset.addEventListener("click", function() {
+            count = 0;
+            updateCount();
+            showMessage("🔄 已归零");
+        });
+
+        // 点击"打招呼"按钮时执行
+        btnGreet.addEventListener("click", function() {
+            // 获取输入框里的文字
+            let inputName = nameInput.value;
+            
+            // 如果输入框是空的，用默认名字
+            if (inputName === "") {
+                inputName = "朋友";
+            }
+
+            // 拼成一句话显示出来
+            showMessage("你好 " + inputName + "！欢迎来到刘一鸣的主页 🎉");
+        });
+
+        // 双击卡片切换主题
+        document.querySelector(".card").addEventListener("dblclick", function() {
+            if (isDark) {
+                this.style.background = "#1a1a2e";
+            } else {
+                this.style.background = "#1e293b";
+            }
+            isDark = !isDark;
+            showMessage("🎨 主题已切换");
+        });
+
+        // 初始化：显示当前 count 值
+        updateCount();
+        // 初始化：页面加载时显示欢迎
+        showMessage("👋 欢迎！点击按钮试试效果");
+        console.log("✅ JavaScript 运行成功！");
+        // console.log() 是给开发者看的调试信息
+    </script>
+</body>
+</html>
+
+

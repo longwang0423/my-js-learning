@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的待办清单</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #f59e0b;
+        }
+        .sub {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #e2e8f0;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #f59e0b;
+        }
+        .input-group button {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            background: #f59e0b;
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+        .todo-list {
+            list-style: none;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        .todo-item:hover {
+            background: #334155;
+        }
+        .todo-item .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .todo-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #22c55e;
+            cursor: pointer;
+        }
+        .todo-item .text {
+            font-size: 15px;
+        }
+        .todo-item .text.done {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+        .todo-item .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .todo-item:hover .delete-btn {
+            opacity: 1;
+        }
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 40px;
+            font-size: 14px;
+        }
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #475569;
+            margin-top: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 我的待办清单</h1>
+        <p class="sub">Day 2 · 用 JavaScript 做的第一个小工具</p>
+
+        <div class="input-group">
+            <input type="text" id="todoInput" placeholder="输入待办事项..." autofocus>
+            <button id="addBtn">添加</button>
+        </div>
+
+        <div class="stats">
+            <span id="totalCount">总计: 0</span>
+            <span id="doneCount">已完成: 0</span>
+        </div>
+
+        <ul class="todo-list" id="todoList">
+            <li class="empty">还没有待办事项，输入一个试试 👆</li>
+        </ul>
+
+        <div class="footer">按 Enter 快速添加 · 点击复选框标记完成</div>
+    </div>
+
+    <script>
+        // ===== 数据 =====
+        let todos = [];
+
+        // ===== 获取元素 =====
+        const todoInput = document.getElementById("todoInput");
+        const addBtn = document.getElementById("addBtn");
+        const todoList = document.getElementById("todoList");
+        const totalCount = document.getElementById("totalCount");
+        const doneCount = document.getElementById("doneCount");
+
+        // ===== 渲染列表 =====
+        function render() {
+            // 如果列表为空
+            if (todos.length === 0) {
+                todoList.innerHTML = '<li class="empty">还没有待办事项，输入一个试试 👆</li>';
+                totalCount.textContent = "总计: 0";
+                doneCount.textContent = "已完成: 0";
+                return;
+            }
+
+            // 用 map 把 todos 数组变成 HTML 字符串
+            let html = "";
+            for (let i = 0; i < todos.length; i++) {
+                const item = todos[i];
+                const doneClass = item.done ? "done" : "";
+                const checked = item.done ? "checked" : "";
+                html += `
+                    <li class="todo-item">
+                        <div class="left">
+                            <input type="checkbox" ${checked} data-index="${i}">
+                            <span class="text ${doneClass}">${item.text}</span>
+                        </div>
+                        <button class="delete-btn" data-index="${i}">✕</button>
+                    </li>
+                `;
+            }
+            todoList.innerHTML = html;
+
+            // 更新统计
+            const done = todos.filter(item => item.done).length;
+            totalCount.textContent = "总计: " + todos.length;
+            doneCount.textContent = "已完成: " + done + "/" + todos.length;
+        }
+
+        // ===== 添加待办 =====
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (text === "") return;
+
+            // 添加到数组
+            todos.push({
+                text: text,
+                done: false
+            });
+
+            todoInput.value = "";
+            render();
+        }
+
+        // ===== 事件监听（事件委托） =====
+        todoList.addEventListener("click", function(e) {
+            const target = e.target;
+
+            // 处理复选框（标记完成/未完成）
+            if (target.type === "checkbox") {
+                const index = target.dataset.index;
+                todos[index].done = target.checked;
+                render();
+            }
+
+            // 处理删除按钮
+            if (target.classList.contains("delete-btn")) {
+                const index = target.dataset.index;
+                todos.splice(index, 1);
+                render();
+            }
+        });
+
+        // 添加按钮点击
+        addBtn.addEventListener("click", addTodo);
+
+        // 按 Enter 键添加
+        todoInput.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                addTodo();
+            }
+        });
+
+        // 初始化
+        render();
+        console.log("✅ 待办清单已加载");
+    </script>
+</body>
+</html>
